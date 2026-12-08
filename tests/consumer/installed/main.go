@@ -296,6 +296,9 @@ func (p *probe) writeConfig(endpoint string) error {
 		"network": map[string]any{"enabled": false}, "watcher": map[string]any{"enabled": false},
 		"auto_commits": map[string]any{"enabled": false},
 		"providers":    map[string]any{providerName: map[string]any{"type": "openai", "enabled": true, "api_key": fixtureKey, "base_url": endpoint, "default_model": modelName}},
+		// Obey 0.6.0+ refuses a request whose context window it cannot know
+		// (CONTEXT_LIMIT_UNKNOWN); the fixture model is not in its table.
+		"compaction": map[string]any{"enabled": true, "window_overrides": map[string]int{modelName: 32768}},
 	}
 	// JSON is a strict subset of YAML, accepted by the public configuration loader.
 	return writeJSON(p.config, config)

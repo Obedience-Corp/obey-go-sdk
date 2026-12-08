@@ -103,9 +103,9 @@ cancellation can flow through to the CLI operation.
 
 ## API overview
 
-On stable Obey 0.5.0, use `RunPrompt` or `StreamPrompt` with final-result fidelity.
-The persistent workflows below require additional advertised machine protocols;
-current stable Obey returns a typed `unsupported_protocol` error before mutation.
+Obey 0.12.0 and later advertise the persistent workflows below. Older Obey
+releases support `RunPrompt` and `StreamPrompt` only, and return a typed
+`unsupported_protocol` error before mutation for the persistent methods.
 
 | Workflow | API |
 | --- | --- |
