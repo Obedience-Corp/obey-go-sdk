@@ -48,6 +48,12 @@ requires a typed `unsupported_protocol` refusal with identical before/after sess
 sets and no additional provider request. It then stops its own daemon and checks
 typed failure without automatic daemon startup or another provider request.
 
+Public Obey 0.12.0, installed by released Festival, advertises the persistent
+protocols; the installed lane verified RunPrompt (protocol v2), CreateSession,
+Send/Wait with same-key deduplication and Stop against it. Obey 0.6.0 and later
+refuse a request whose context window is unknown (`CONTEXT_LIMIT_UNKNOWN`), so
+the fixture sets `compaction.window_overrides` for its model.
+
 Stable Obey 0.4.0 advertises only the v1 one-shot protocol, as did verified 0.3.0
 and 0.2.5. Requiring live events must return typed `unsupported_capability` before
 creating any session or issuing a provider request; the installed lane verifies

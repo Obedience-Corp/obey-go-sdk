@@ -11,15 +11,16 @@ tasks; no construction or module build probes the daemon.
 
 | Obey CLI/daemon | Advertised prompt protocol | Supported public workflow |
 | --- | --- | --- |
+| 0.12.0 | `obey.session.run` v1/v2, provider discovery/check v1, and the persistent machine protocols (create, send, attach, observe, turn cancel, session stop/approve, daemon status) | One-shot prompts with live events, plus `CreateSession`, durable `Send`/`Wait` with same-key deduplication, attach/observation and controls; verified against the public release installed by Festival |
 | 0.5.0 | `obey.session.run` v1 and provider discovery/check v1 | One-shot prompts plus typed provider/model catalogs and route preflight |
 | 0.4.0 | `obey.session.run` v1 | One-shot prompts, final-result streaming and owned-session cleanup; verified against the public release |
 | 0.3.0 | `obey.session.run` v1 | One-shot prompts, final-result streaming and owned-session cleanup |
 | 0.2.5 | `obey.session.run` v1 | Same v1 path, verified before the 0.3.0 release |
 
-These releases do not advertise the persistent machine protocols used by
-`CreateSession`, durable turns, observation and approval/control methods.
-Those SDK methods remain capability-gated and return `unsupported_protocol`
-before mutation. The ordinary CLI's human session/chat commands do not imply
+Releases before 0.12.0 do not advertise the persistent machine protocols used
+by `CreateSession`, durable turns, observation and approval/control methods.
+Against them those SDK methods remain capability-gated and return
+`unsupported_protocol` before mutation. The ordinary CLI's human session/chat commands do not imply
 support for an SDK machine protocol. `RequireLiveEvents` also refuses when the
 CLI cannot provide live events; it never silently substitutes final-only output.
 
