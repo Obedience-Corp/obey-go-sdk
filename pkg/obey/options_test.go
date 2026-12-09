@@ -1,8 +1,8 @@
 package obey
 
 import (
-	"strings"
 	"encoding/json"
+	"strings"
 	"testing"
 	"time"
 )
