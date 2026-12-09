@@ -65,7 +65,11 @@ func init() {
 			caps["machine_read_errors"] = map[string]any{"protocol": "obey.machine.error", "versions": []int{1}}
 		}
 		if mode != "old" && mode != "no-timers" {
-			caps["session_timers"] = map[string]any{"protocol": "obey.session.timers", "versions": []int{1}}
+			versions := []int{1, 2}
+			if mode == "timers-v1" {
+				versions = []int{1}
+			}
+			caps["session_timers"] = map[string]any{"protocol": "obey.session.timers", "versions": versions}
 		}
 		emit(map[string]any{"schema": "obey.doctor", "version": 1, "status": "fail", "capabilities": caps})
 		os.Exit(1)
@@ -655,6 +659,20 @@ func TestProcessSessionTimersListCancelAndOwner(t *testing.T) {
 	created := calls[len(calls)-1].Args
 	if created[0] != "session" || created[1] != "create" || !strings.Contains(strings.Join(created, " "), "--timer-owner nora:main") {
 		t.Fatalf("create args=%v", created)
+	}
+	if _, err := client.CreateSession(ctx, &SessionOptions{Camp: handleCamp, TimerOwner: "nora:main", TimerPromptsToClient: true}); err != nil {
+		t.Fatal(err)
+	}
+	calls = readHandleCalls(t, ledger)
+	if created := strings.Join(calls[len(calls)-1].Args, " "); !strings.Contains(created, "--timer-prompts-to-client") {
+		t.Fatalf("create args=%v", created)
+	}
+	v1, _ := handlesClient(t, "timers-v1")
+	if _, err := v1.CreateSession(ctx, &SessionOptions{Camp: handleCamp, TimerOwner: "nora:main", TimerPromptsToClient: true}); !errors.As(err, &typed) || typed.Code != "unsupported_protocol" {
+		t.Fatalf("timers v1 obey prompts-to-client error=%v", err)
+	}
+	if _, err := v1.CreateSession(ctx, &SessionOptions{Camp: handleCamp, TimerOwner: "nora:main"}); err != nil {
+		t.Fatalf("timers v1 obey owner only: %v", err)
 	}
 
 	old, _ := handlesClient(t, "no-timers")

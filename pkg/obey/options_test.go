@@ -35,4 +35,11 @@ func TestRunArgsPassTimerOwner(t *testing.T) {
 	if strings.Contains(strings.Join(runArgs(RunOptions{SessionOptions: SessionOptions{Provider: "p", Model: "m"}}), " "), "--timer-owner") {
 		t.Fatal("empty owner passed")
 	}
+	prompts := strings.Join(runArgs(RunOptions{SessionOptions: SessionOptions{Provider: "p", Model: "m", TimerOwner: "nora:main", TimerPromptsToClient: true}}), " ")
+	if !strings.Contains(prompts, "--timer-prompts-to-client") || strings.Contains(args, "--timer-prompts-to-client") {
+		t.Fatalf("prompts args=%s owner-only args=%s", prompts, args)
+	}
+	if !mergeSession(SessionOptions{}, SessionOptions{TimerPromptsToClient: true}).TimerPromptsToClient {
+		t.Fatal("merge dropped TimerPromptsToClient")
+	}
 }

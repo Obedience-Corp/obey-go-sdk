@@ -77,7 +77,11 @@ type SessionOptions struct {
 	// replaces its session keeps them. Empty: the session owns its own.
 	// Needs an Obey that reports the session_timers protocol.
 	TimerOwner string
-	Config     json.RawMessage
+	// TimerPromptsToClient: a due timer with a prompt is not run by the daemon
+	// as a turn; it comes as EventTimerFired with TimerFired.Prompt set, for
+	// the client to run as its own turn. Needs session_timers version 2.
+	TimerPromptsToClient bool
+	Config               json.RawMessage
 }
 type RunOptions struct {
 	SessionOptions
@@ -234,6 +238,9 @@ type TimerFired struct {
 	Late time.Duration
 	// RepeatsLeft is how many more times a repeating timer goes off.
 	RepeatsLeft int
+	// Prompt is the timer's request, set only for a session created with
+	// SessionOptions.TimerPromptsToClient; the client runs it.
+	Prompt string
 }
 
 // Timer is a pending timer a session's model set (Session.Timers).

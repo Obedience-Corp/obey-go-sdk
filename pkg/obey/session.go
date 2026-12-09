@@ -64,12 +64,20 @@ func (c *Client) CreateSession(ctx context.Context, options *SessionOptions) (*S
 			return nil, scopeError(err, ref)
 		}
 	}
+	if opts.TimerPromptsToClient {
+		if err := c.requireProtocol(ctx, "session_timers", "obey.session.timers", 2); err != nil {
+			return nil, scopeError(err, ref)
+		}
+	}
 	args := []string{"session", "create", "--campaign", opts.Camp, "--provider", opts.Provider, "--model", opts.Model, "--json", "--protocol-version", "1"}
 	fields := []struct{ flag, value string }{{"--workdir", opts.WorkingDirectory}, {"--agent", opts.Agent}, {"--agent-profile", opts.AgentProfile}, {"--timer-owner", opts.TimerOwner}, {"--mode", opts.Mode}, {"--reasoning-effort", opts.ReasoningEffort}, {"--festival", opts.FestivalID}, {"--task", opts.TaskID}}
 	for _, field := range fields {
 		if field.value != "" {
 			args = append(args, field.flag, field.value)
 		}
+	}
+	if opts.TimerPromptsToClient {
+		args = append(args, "--timer-prompts-to-client")
 	}
 	if opts.Config != nil {
 		args = append(args, "--config", string(opts.Config))
