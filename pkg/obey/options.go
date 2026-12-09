@@ -68,7 +68,7 @@ func mergeSession(base, override SessionOptions) SessionOptions {
 	values := []struct {
 		dst *string
 		src string
-	}{{&base.Provider, override.Provider}, {&base.Model, override.Model}, {&base.Camp, override.Camp}, {&base.WorkingDirectory, override.WorkingDirectory}, {&base.Agent, override.Agent}, {&base.AgentProfile, override.AgentProfile}, {&base.Mode, override.Mode}, {&base.ReasoningEffort, override.ReasoningEffort}, {&base.FestivalID, override.FestivalID}, {&base.TaskID, override.TaskID}}
+	}{{&base.Provider, override.Provider}, {&base.Model, override.Model}, {&base.Camp, override.Camp}, {&base.WorkingDirectory, override.WorkingDirectory}, {&base.Agent, override.Agent}, {&base.AgentProfile, override.AgentProfile}, {&base.TimerOwner, override.TimerOwner}, {&base.Mode, override.Mode}, {&base.ReasoningEffort, override.ReasoningEffort}, {&base.FestivalID, override.FestivalID}, {&base.TaskID, override.TaskID}}
 	for _, v := range values {
 		if v.src != "" {
 			*v.dst = v.src

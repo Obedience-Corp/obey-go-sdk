@@ -44,6 +44,7 @@ type wireActivity struct {
 	Plan       json.RawMessage   `json:"plan_state"`
 	Notice     json.RawMessage   `json:"exit_plan_mode_notice"`
 	Admission  json.RawMessage   `json:"admission_waiting"`
+	Timer      json.RawMessage   `json:"timer_fired"`
 	Type       json.RawMessage   `json:"type"`
 	Session    string            `json:"session_id"`
 	Turn       string            `json:"turn_id"`
@@ -69,7 +70,7 @@ func activityProjection(e *Event, raw json.RawMessage) error {
 	e.TurnID = a.Turn
 	e.DurableSequence = positiveSequence(a.Sequence)
 	count := 0
-	for _, arm := range []json.RawMessage{a.Thinking, a.Completion, a.Delta, a.ToolCall, a.ToolResult, a.Approval, a.Error, a.Operator, a.Started, a.Finished, a.Queue, a.Compaction, a.Plan, a.Notice, a.Admission} {
+	for _, arm := range []json.RawMessage{a.Thinking, a.Completion, a.Delta, a.ToolCall, a.ToolResult, a.Approval, a.Error, a.Operator, a.Started, a.Finished, a.Queue, a.Compaction, a.Plan, a.Notice, a.Admission, a.Timer} {
 		if present(arm) {
 			count++
 		}
@@ -170,6 +171,13 @@ func activityProjection(e *Event, raw json.RawMessage) error {
 			return err
 		}
 		e.Kind = EventActivity // Reasoning remains distinct from assistant deltas.
+	case "AGENT_TIMER_FIRED":
+		fired, err := timerFiredProjection(a.Timer)
+		if err != nil {
+			return err
+		}
+		e.Kind = EventTimerFired
+		e.TimerFired = &fired
 	case "AGENT_OPERATOR_PROMPT", "AGENT_TURN_STARTED", "AGENT_TURN_FINISHED", "AGENT_QUEUE_CHANGED", "AGENT_EXIT_PLAN_MODE_NOTICE", "AGENT_PLAN_STATE", "AGENT_ADMISSION_WAITING", "AGENT_COMPACTION":
 		e.Kind = EventActivity
 	default:

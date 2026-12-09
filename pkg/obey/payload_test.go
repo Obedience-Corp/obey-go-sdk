@@ -4,6 +4,7 @@ import (
 	"encoding/json"
 	"github.com/Obedience-Corp/obey-go-sdk/internal/protocol"
 	"testing"
+	"time"
 )
 
 func projected(t *testing.T, wrapper, payload string) Event {
@@ -103,5 +104,34 @@ func TestPayloadLifecycleArmPresenceAndOneof(t *testing.T) {
 	failed := projected(t, "local.v1.SendMessageResponse", `{"event":{"session_id":"s","turn_id":"t","type":"AGENT_TURN_FINISHED","turn_finished":{"status":"TURN_FAILED"}}}`)
 	if failed.Kind != EventActivity {
 		t.Fatalf("observation failed turn not surfaced=%+v", failed)
+	}
+}
+
+func TestPayloadTimerFiredIsItsOwnKind(t *testing.T) {
+	// A reminder belongs to no turn: its envelope has no turn_id.
+	r := protocol.Envelope{Protocol: "obey.session.attach", Version: 1, Type: "event", PayloadType: "local.v1.AttachSessionResponse", SessionID: "s", CampID: "c",
+		Payload: json.RawMessage(`{"live":{"session_id":"s","type":"AGENT_TIMER_FIRED","durable_sequence":"4","timer_fired":{"timer_id":"3","label":"stretch","due_at":"2026-12-08T17:00:00.5Z","late_ms":"90000","repeats_left":2}}}`)}
+	r.Raw, _ = json.Marshal(r)
+	e, err := projectRecord(r)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if e.Kind != EventTimerFired || e.TimerFired == nil || e.Completion != nil {
+		t.Fatalf("event=%+v", e)
+	}
+	f := e.TimerFired
+	if f.TimerID != "3" || f.Label != "stretch" || f.DueAt.Format(time.RFC3339Nano) != "2026-12-08T17:00:00.5Z" || f.Late != 90*time.Second || f.RepeatsLeft != 2 {
+		t.Fatalf("timer=%+v", f)
+	}
+	copy := cloneEvent(e)
+	copy.TimerFired.Label = "changed"
+	if e.TimerFired.Label != "stretch" {
+		t.Fatal("event shares its timer")
+	}
+	for _, bad := range []string{`"timer_fired":{"label":"no id","due_at":"2026-12-08T17:00:00Z"}`, `"timer_fired":{"timer_id":"3","due_at":"later"}`} {
+		r := protocol.Envelope{Protocol: "obey.session.attach", Version: 1, Type: "event", PayloadType: "local.v1.AttachSessionResponse", SessionID: "s", CampID: "c", Payload: json.RawMessage(`{"live":{"session_id":"s","type":"AGENT_TIMER_FIRED",` + bad + `}}`)}
+		if _, err := projectRecord(r); err == nil {
+			t.Fatalf("accepted %s", bad)
+		}
 	}
 }

@@ -59,8 +59,13 @@ func (c *Client) CreateSession(ctx context.Context, options *SessionOptions) (*S
 	if err := c.requireProtocol(ctx, "session_create", "obey.session.create", 1); err != nil {
 		return nil, scopeError(err, ref)
 	}
+	if opts.TimerOwner != "" {
+		if err := c.requireProtocol(ctx, "session_timers", "obey.session.timers", 1); err != nil {
+			return nil, scopeError(err, ref)
+		}
+	}
 	args := []string{"session", "create", "--campaign", opts.Camp, "--provider", opts.Provider, "--model", opts.Model, "--json", "--protocol-version", "1"}
-	fields := []struct{ flag, value string }{{"--workdir", opts.WorkingDirectory}, {"--agent", opts.Agent}, {"--agent-profile", opts.AgentProfile}, {"--mode", opts.Mode}, {"--reasoning-effort", opts.ReasoningEffort}, {"--festival", opts.FestivalID}, {"--task", opts.TaskID}}
+	fields := []struct{ flag, value string }{{"--workdir", opts.WorkingDirectory}, {"--agent", opts.Agent}, {"--agent-profile", opts.AgentProfile}, {"--timer-owner", opts.TimerOwner}, {"--mode", opts.Mode}, {"--reasoning-effort", opts.ReasoningEffort}, {"--festival", opts.FestivalID}, {"--task", opts.TaskID}}
 	for _, field := range fields {
 		if field.value != "" {
 			args = append(args, field.flag, field.value)

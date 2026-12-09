@@ -64,6 +64,9 @@ func init() {
 		if mode != "old" {
 			caps["machine_read_errors"] = map[string]any{"protocol": "obey.machine.error", "versions": []int{1}}
 		}
+		if mode != "old" && mode != "no-timers" {
+			caps["session_timers"] = map[string]any{"protocol": "obey.session.timers", "versions": []int{1}}
+		}
 		emit(map[string]any{"schema": "obey.doctor", "version": 1, "status": "fail", "capabilities": caps})
 		os.Exit(1)
 	}
@@ -90,6 +93,21 @@ func init() {
 	}
 	terminal := func(name, session, camp, status, outcome string) {
 		emit(record(name, "terminal", session, camp, map[string]any{"status": status, "outcome": outcome, "cleanup": "not_owned"}))
+	}
+	if args[0] == "session" && args[1] == "timers" {
+		emit(map[string]any{"timers": []any{
+			map[string]any{"timer_id": "1", "label": "stretch", "due_at": "2026-12-08T17:00:00Z", "length_ms": "600000"},
+			map[string]any{"timer_id": "2", "due_at": "2026-12-08T18:00:00.5Z", "has_prompt": true, "every_ms": "3600000", "repeats_left": 3},
+		}})
+		os.Exit(0)
+	}
+	if args[0] == "session" && args[1] == "cancel-timer" {
+		if args[3] != "1" {
+			emit(map[string]any{"schema": "obey.machine.error", "version": 1, "operation": "session.cancel_timer", "campaign_id": get("--campaign"), "session_id": strings.TrimPrefix(args[2], "id:"), "code": "not_found", "message": "no timer " + args[3]})
+			os.Exit(1)
+		}
+		emit(map[string]any{"timer": map[string]any{"timer_id": "1", "label": "stretch", "due_at": "2026-12-08T17:00:00Z"}})
+		os.Exit(0)
 	}
 	if args[0] == "status" {
 		emit(record("obey.daemon.status", "event", "", "", map[string]any{"payload_type": "local.v1.PingResponse", "payload": map[string]any{"version": "fake", "hostname": "fixture", "capabilities": map[string]bool{"chat_surfaces": true, "durable_turns": true, "send_acceptance": mode != "send-no-cap", "per_turn_model": mode != "send-no-model"}}}))
@@ -593,4 +611,61 @@ func TestProcessHandleCapabilitiesInvalidateOnReplacementAndGate(t *testing.T) {
 			t.Fatalf("gate did not invalidate discovery: doctors=%d", doctors)
 		}
 	})
+}
+func TestProcessSessionTimersListCancelAndOwner(t *testing.T) {
+	publicGuard(t)
+	ctx := context.Background()
+	client, ledger := handlesClient(t, "timers")
+	session, err := client.OpenSession(ctx, SessionRef{CampID: handleCamp, SessionID: "session"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	list, err := session.Timers(ctx)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if len(list) != 2 || list[0].TimerID != "1" || list[0].Label != "stretch" || list[0].Length != 10*time.Minute || list[0].HasPrompt ||
+		!list[1].HasPrompt || list[1].Every != time.Hour || list[1].RepeatsLeft != 3 || list[1].DueAt.Nanosecond() != 500_000_000 {
+		t.Fatalf("timers=%+v", list)
+	}
+	cancelled, err := session.CancelTimer(ctx, "1")
+	if err != nil || cancelled.Label != "stretch" {
+		t.Fatalf("cancel=%+v %v", cancelled, err)
+	}
+	var typed *Error
+	if _, err := session.CancelTimer(ctx, "9"); !errors.As(err, &typed) || typed.Code != "not_found" {
+		t.Fatalf("unknown timer error=%v", err)
+	}
+	if _, err := session.CancelTimer(ctx, " "); !errors.As(err, &typed) || typed.Code != "invalid_input" {
+		t.Fatalf("empty id error=%v", err)
+	}
+	var sawList, sawCancel bool
+	for _, call := range readHandleCalls(t, ledger) {
+		joined := strings.Join(call.Args, " ")
+		sawList = sawList || strings.HasPrefix(joined, "session timers id:session --campaign "+handleCamp+" --json --errors-json")
+		sawCancel = sawCancel || strings.HasPrefix(joined, "session cancel-timer id:session 1 --campaign "+handleCamp+" --json --errors-json")
+	}
+	if !sawList || !sawCancel {
+		t.Fatalf("calls=%+v", readHandleCalls(t, ledger))
+	}
+	if _, err := client.CreateSession(ctx, &SessionOptions{Camp: handleCamp, TimerOwner: "nora:main"}); err != nil {
+		t.Fatal(err)
+	}
+	calls := readHandleCalls(t, ledger)
+	created := calls[len(calls)-1].Args
+	if created[0] != "session" || created[1] != "create" || !strings.Contains(strings.Join(created, " "), "--timer-owner nora:main") {
+		t.Fatalf("create args=%v", created)
+	}
+
+	old, _ := handlesClient(t, "no-timers")
+	stale, err := old.OpenSession(ctx, SessionRef{CampID: handleCamp, SessionID: "session"})
+	if err != nil {
+		t.Fatal(err)
+	}
+	if _, err := stale.Timers(ctx); !errors.As(err, &typed) || typed.Code != "unsupported_protocol" {
+		t.Fatalf("old obey timers error=%v", err)
+	}
+	if _, err := old.CreateSession(ctx, &SessionOptions{Camp: handleCamp, TimerOwner: "nora:main"}); !errors.As(err, &typed) || typed.Code != "unsupported_protocol" {
+		t.Fatalf("old obey owner error=%v", err)
+	}
 }

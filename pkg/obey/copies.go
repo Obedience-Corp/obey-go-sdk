@@ -86,6 +86,7 @@ func cloneEvent(e Event) Event {
 		e.Completion.Usage = cloneUsage(e.Completion.Usage)
 	}
 	e.Delta = ptrCopy(e.Delta)
+	e.TimerFired = ptrCopy(e.TimerFired)
 	e.ToolCall = ptrCopy(e.ToolCall)
 	e.ToolResult = ptrCopy(e.ToolResult)
 	if e.ToolResult != nil {

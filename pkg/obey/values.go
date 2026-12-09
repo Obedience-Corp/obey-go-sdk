@@ -72,7 +72,12 @@ type Limits struct {
 
 type SessionOptions struct {
 	Provider, Model, Camp, WorkingDirectory, Agent, AgentProfile, Mode, ReasoningEffort, FestivalID, TaskID string
-	Config                                                                                                  json.RawMessage
+	// TimerOwner shares the timers the session's model sets with every
+	// session in the camp created with the same owner, so a client that
+	// replaces its session keeps them. Empty: the session owns its own.
+	// Needs an Obey that reports the session_timers protocol.
+	TimerOwner string
+	Config     json.RawMessage
 }
 type RunOptions struct {
 	SessionOptions
@@ -173,6 +178,10 @@ const (
 	EventBackfill       EventKind = "backfill"
 	EventActivity       EventKind = "activity"
 	EventDrop           EventKind = "drop"
+	// EventTimerFired is a reminder the session's model set coming due:
+	// Event.TimerFired says which. It belongs to no turn and starts none; a
+	// client announces it. A timer with a prompt starts a turn instead.
+	EventTimerFired EventKind = "timer_fired"
 )
 
 type ActivityHistoryEvent struct {
@@ -213,6 +222,33 @@ type Event struct {
 	DroppedCount                                                          *int64
 	Diagnostic                                                            *Diagnostic
 	Terminal                                                              *Terminal
+	TimerFired                                                            *TimerFired
+}
+
+// TimerFired is a reminder that came due (EventTimerFired).
+type TimerFired struct {
+	TimerID, Label string
+	DueAt          time.Time
+	// Late is how long after DueAt it fired, for example after the machine
+	// slept or while no session of its owner ran.
+	Late time.Duration
+	// RepeatsLeft is how many more times a repeating timer goes off.
+	RepeatsLeft int
+}
+
+// Timer is a pending timer a session's model set (Session.Timers).
+type Timer struct {
+	TimerID, Label string
+	DueAt          time.Time
+	// Length is the countdown it was set with; zero for a clock time.
+	Length time.Duration
+	// HasPrompt is true when it starts a turn instead of reminding.
+	HasPrompt bool
+	// Every is the repeat interval; zero when it does not repeat.
+	Every time.Duration
+	// RepeatsLeft counts the next firing too; zero when it does not repeat.
+	RepeatsLeft int
+	Raw         json.RawMessage
 }
 type Completion struct {
 	Text, Model, StopReason string
