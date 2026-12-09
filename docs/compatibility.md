@@ -24,6 +24,11 @@ Against them those SDK methods remain capability-gated and return
 support for an SDK machine protocol. `RequireLiveEvents` also refuses when the
 CLI cannot provide live events; it never silently substitutes final-only output.
 
+Session timers (`TimerOwner`, `Timers`, `CancelTimer`, `EventTimerFired`) need
+an Obey advertising `session_timers` v1, and `TimerPromptsToClient` needs v2. No
+public release advertises them yet; against one that does not, those options and
+methods return `unsupported_protocol` before mutation.
+
 Provider discovery requires Obey 0.5.0+ and its read-only
 `doctor --json --capabilities-only` handshake. Earlier CLIs refuse before any
 provider operation; the SDK never falls back to broad doctor health checks or

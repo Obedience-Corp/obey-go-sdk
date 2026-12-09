@@ -29,7 +29,7 @@ Requires **Go 1.24+**, a compatible Obey CLI on `PATH`, and a running Obey daemo
 with your camp, provider, and model configured.
 
 ```sh
-go get github.com/Obedience-Corp/obey-go-sdk@v0.2.0
+go get github.com/Obedience-Corp/obey-go-sdk@v0.3.0
 ```
 
 Import the public package:

@@ -1,3 +1,31 @@
+# Obey Go SDK v0.3.0
+
+Persistent sessions verified against Obey 0.12.0, and session timers.
+
+```sh
+go get github.com/Obedience-Corp/obey-go-sdk@v0.3.0
+```
+
+- `CreateSession`, durable `Send`/`Wait`, attach/observation and session controls
+  are verified against the public Obey 0.12.0 release, which advertises their
+  machine protocols.
+- Session timers: `SessionOptions.TimerOwner` shares a camp's timers across the
+  sessions a client creates with the same owner, so replacing a session keeps them.
+  A due reminder arrives on Attach as `EventTimerFired` with `Event.TimerFired`.
+  `Session.Timers` lists pending timers and `Session.CancelTimer` cancels one.
+- `SessionOptions.TimerPromptsToClient` hands a timer's prompt to the client as
+  `TimerFired.Prompt` instead of the daemon running it, for clients that keep
+  their own conversation.
+
+Timers need an Obey that advertises the `session_timers` protocol (version 2 for
+`TimerPromptsToClient`); Obey 0.12.0 does not, so against it these options return
+`unsupported_protocol` before creating anything. Go 1.24+, Apache-2.0 and
+standard-library-only runtime dependencies are unchanged.
+
+See [session lifecycle](lifecycle.md) and [compatibility](compatibility.md).
+
+---
+
 # Obey Go SDK v0.2.0
 
 Typed provider/model discovery and selected-route preflight for Obey 0.5.0+.
