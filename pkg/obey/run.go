@@ -35,7 +35,7 @@ func (c *Client) prepareRun(options *RunOptions) (RunOptions, error) {
 }
 func runArgs(options RunOptions) []string {
 	args := []string{"run", "--input", "-", "--json", "--provider", options.Provider, "--model", options.Model}
-	for _, pair := range [][2]string{{"--campaign", options.Camp}, {"--workdir", options.WorkingDirectory}, {"--agent", options.Agent}, {"--agent-profile", options.AgentProfile}, {"--mode", options.Mode}, {"--reasoning-effort", options.ReasoningEffort}, {"--festival", options.FestivalID}, {"--task", options.TaskID}, {"--config", string(options.Config)}} {
+	for _, pair := range [][2]string{{"--campaign", options.Camp}, {"--workdir", options.WorkingDirectory}, {"--agent", options.Agent}, {"--agent-profile", options.AgentProfile}, {"--timer-owner", options.TimerOwner}, {"--mode", options.Mode}, {"--reasoning-effort", options.ReasoningEffort}, {"--festival", options.FestivalID}, {"--task", options.TaskID}, {"--config", string(options.Config)}} {
 		if pair[1] != "" {
 			args = append(args, pair[0], pair[1])
 		}
@@ -82,6 +82,9 @@ func (c *Client) StreamPrompt(ctx context.Context, prompt string, options *RunOp
 	}
 	if !supports(caps, "session_run", "obey.session.run", version) {
 		return nil, &Error{Code: "unsupported_protocol", Operation: "run"}
+	}
+	if opts.TimerOwner != "" && !supports(caps, "session_timers", "obey.session.timers", 1) {
+		return nil, &Error{Code: "unsupported_protocol", Operation: "run", Protocol: ProtocolVersion{Name: "obey.session.timers", Version: 1}}
 	}
 	if version == 2 {
 		if err := validateSendFiles(ctx, prompt, opts.Files, c.config.cwd); err != nil {

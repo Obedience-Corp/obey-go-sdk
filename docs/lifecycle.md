@@ -166,6 +166,22 @@ Observe follow receives the daemon HELLO even for an idle camp, and unexpected E
 of an open stream is incomplete_stream. See examples/observe for explicit history
 pagination and a caller-controlled attach/reconnect cursor.
 
+## Session timers
+
+A session's model can set timers and reminders with Obey's `timer` tool. These
+need an Obey that reports the `session_timers` protocol; older ones return
+`unsupported_protocol` before running anything.
+
+- `SessionOptions.TimerOwner` shares timers between every session in the camp
+  created with the same owner, so a client that replaces its session (after a
+  clear or compaction) keeps them. A due timer goes to the owner's newest
+  running session; with none running it waits.
+- A reminder coming due arrives on Attach as `EventTimerFired`, with
+  `Event.TimerFired` and no turn. A timer with a prompt starts an ordinary turn
+  instead.
+- `Session.Timers` lists the pending timers, soonest first, without prompts.
+  `Session.CancelTimer` cancels one by number; an unknown number is `not_found`.
+
 ## Explicit controls
 
 `Session.PendingApprovals(ctx)` reads only that handle's exact camp/session and
