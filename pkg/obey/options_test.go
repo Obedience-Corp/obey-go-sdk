@@ -1,6 +1,7 @@
 package obey
 
 import (
+	"strings"
 	"encoding/json"
 	"testing"
 	"time"
@@ -23,5 +24,15 @@ func TestPrepareRunValidationAndCopy(t *testing.T) {
 	opts.Camp = "changed"
 	if got.Camp != "explicit" || got.Provider != "p" || got.Files[0] != "original" || got.Timeout != nil {
 		t.Fatal(got)
+	}
+}
+
+func TestRunArgsPassTimerOwner(t *testing.T) {
+	args := strings.Join(runArgs(RunOptions{SessionOptions: SessionOptions{Provider: "p", Model: "m", TimerOwner: "nora:main"}}), " ")
+	if !strings.Contains(args, "--timer-owner nora:main") {
+		t.Fatalf("args=%s", args)
+	}
+	if strings.Contains(strings.Join(runArgs(RunOptions{SessionOptions: SessionOptions{Provider: "p", Model: "m"}}), " "), "--timer-owner") {
+		t.Fatal("empty owner passed")
 	}
 }
