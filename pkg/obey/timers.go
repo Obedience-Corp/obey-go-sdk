@@ -108,6 +108,7 @@ func timerFiredProjection(raw json.RawMessage) (TimerFired, error) {
 		DueAt       string           `json:"due_at"`
 		LateMS      protocol.Integer `json:"late_ms"`
 		RepeatsLeft int              `json:"repeats_left"`
+		Prompt      string           `json:"prompt"`
 	}
 	if err := payloadObject(raw, &w); err != nil {
 		return TimerFired{}, err
@@ -119,5 +120,5 @@ func timerFiredProjection(raw json.RawMessage) (TimerFired, error) {
 	if err != nil {
 		return TimerFired{}, payloadError("timer_fired due time is not RFC 3339")
 	}
-	return TimerFired{TimerID: w.ID, Label: w.Label, DueAt: due, Late: time.Duration(w.LateMS) * time.Millisecond, RepeatsLeft: w.RepeatsLeft}, nil
+	return TimerFired{TimerID: w.ID, Label: w.Label, DueAt: due, Late: time.Duration(w.LateMS) * time.Millisecond, RepeatsLeft: w.RepeatsLeft, Prompt: w.Prompt}, nil
 }

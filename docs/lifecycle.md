@@ -179,6 +179,10 @@ need an Obey that reports the `session_timers` protocol; older ones return
 - A reminder coming due arrives on Attach as `EventTimerFired`, with
   `Event.TimerFired` and no turn. A timer with a prompt starts an ordinary turn
   instead.
+- `SessionOptions.TimerPromptsToClient` (`session_timers` version 2) keeps the
+  daemon from running a timer's prompt: it arrives as `EventTimerFired` with
+  `TimerFired.Prompt` set, for a client that keeps its own conversation to run
+  as its own turn.
 - `Session.Timers` lists the pending timers, soonest first, without prompts.
   `Session.CancelTimer` cancels one by number; an unknown number is `not_found`.
 

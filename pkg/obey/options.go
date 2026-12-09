@@ -74,6 +74,9 @@ func mergeSession(base, override SessionOptions) SessionOptions {
 			*v.dst = v.src
 		}
 	}
+	if override.TimerPromptsToClient {
+		base.TimerPromptsToClient = true
+	}
 	if override.Config != nil {
 		base.Config = append(json.RawMessage(nil), override.Config...)
 	} else {

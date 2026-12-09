@@ -123,6 +123,13 @@ func TestPayloadTimerFiredIsItsOwnKind(t *testing.T) {
 	if f.TimerID != "3" || f.Label != "stretch" || f.DueAt.Format(time.RFC3339Nano) != "2026-12-08T17:00:00.5Z" || f.Late != 90*time.Second || f.RepeatsLeft != 2 {
 		t.Fatalf("timer=%+v", f)
 	}
+	if f.Prompt != "" {
+		t.Fatalf("reminder has a prompt: %q", f.Prompt)
+	}
+	withPrompt, err := timerFiredProjection(json.RawMessage(`{"timer_id":"4","label":"bread","due_at":"2026-12-09T11:42:29Z","prompt":"Remind me about the bread"}`))
+	if err != nil || withPrompt.Prompt != "Remind me about the bread" {
+		t.Fatalf("prompt timer=%+v err=%v", withPrompt, err)
+	}
 	copy := cloneEvent(e)
 	copy.TimerFired.Label = "changed"
 	if e.TimerFired.Label != "stretch" {

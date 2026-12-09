@@ -40,6 +40,9 @@ func runArgs(options RunOptions) []string {
 			args = append(args, pair[0], pair[1])
 		}
 	}
+	if options.TimerPromptsToClient {
+		args = append(args, "--timer-prompts-to-client")
+	}
 	for _, file := range options.Files {
 		args = append(args, "--file", file)
 	}
@@ -85,6 +88,9 @@ func (c *Client) StreamPrompt(ctx context.Context, prompt string, options *RunOp
 	}
 	if opts.TimerOwner != "" && !supports(caps, "session_timers", "obey.session.timers", 1) {
 		return nil, &Error{Code: "unsupported_protocol", Operation: "run", Protocol: ProtocolVersion{Name: "obey.session.timers", Version: 1}}
+	}
+	if opts.TimerPromptsToClient && !supports(caps, "session_timers", "obey.session.timers", 2) {
+		return nil, &Error{Code: "unsupported_protocol", Operation: "run", Protocol: ProtocolVersion{Name: "obey.session.timers", Version: 2}}
 	}
 	if version == 2 {
 		if err := validateSendFiles(ctx, prompt, opts.Files, c.config.cwd); err != nil {
