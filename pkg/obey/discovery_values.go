@@ -42,6 +42,11 @@ type ProviderInfo struct {
 	Health         CheckState `json:"health"`
 	ModelDiscovery *bool      `json:"model_discovery"`
 	ModelRefresh   *bool      `json:"model_refresh"`
+	// OnDevice reports whether what the provider is sent stays on this
+	// machine: a local runtime or OpenAI-compatible server on a loopback
+	// address, or Apple's on-device model. nil means the Obey CLI predates the
+	// field; treat it as not on device.
+	OnDevice *bool `json:"on_device"`
 }
 type ProviderCatalog struct {
 	CatalogMetadata

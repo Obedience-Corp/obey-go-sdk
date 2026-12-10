@@ -96,3 +96,18 @@ func TestDiscoveryReadinessDoesNotSilentlyDropRequestedRequirements(t *testing.T
 		t.Fatal("unsupported tools were declared ready")
 	}
 }
+
+func TestDiscoveryProviderOnDevice(t *testing.T) {
+	data := []byte(`{"schema":"obey.providers.list","version":1,"observed_at":"2026-12-09T00:00:00Z","daemon_version":"0.13.0","providers":[{"id":"local","type":"openai","revision":"r","enabled":true,"health":"unknown","on_device":true},{"id":"claude-code","type":"claude-code","revision":"r","enabled":true,"health":"unknown","on_device":false},{"id":"old","type":"ollama","revision":"r","enabled":true,"health":"unknown"}],"diagnostics":[]}`)
+	var catalog ProviderCatalog
+	if err := json.Unmarshal(data, &catalog); err != nil {
+		t.Fatal(err)
+	}
+	if err := validateProviderCatalog(catalog, data); err != nil {
+		t.Fatal(err)
+	}
+	got := catalog.Providers
+	if got[0].OnDevice == nil || !*got[0].OnDevice || got[1].OnDevice == nil || *got[1].OnDevice || got[2].OnDevice != nil {
+		t.Fatalf("on_device = %v %v %v, want true, false, absent", got[0].OnDevice, got[1].OnDevice, got[2].OnDevice)
+	}
+}
