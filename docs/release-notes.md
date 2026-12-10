@@ -1,3 +1,20 @@
+# Obey Go SDK v0.3.1
+
+```sh
+go get github.com/Obedience-Corp/obey-go-sdk@v0.3.1
+```
+
+- `ProviderInfo.OnDevice` reports whether what a provider is sent stays on this
+  machine: a local runtime or OpenAI-compatible server on a loopback address,
+  or Apple's on-device model. Obey decides it from the profile's endpoint,
+  which provider discovery does not expose. It is nil from an Obey that
+  predates it; treat nil as not on device.
+
+Discovery protocols, Go 1.24+, Apache-2.0 and standard-library-only runtime
+dependencies are unchanged.
+
+---
+
 # Obey Go SDK v0.3.0
 
 Persistent sessions verified against Obey 0.12.0, and session timers.
