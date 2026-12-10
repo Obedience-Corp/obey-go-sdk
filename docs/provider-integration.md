@@ -49,6 +49,12 @@ read-only CLI capabilities and never initialize configuration or start the daemo
 Older CLIs return `unsupported_protocol`; a daemon without metadata support returns
 `unsupported_capability`. Keep manual fields available and preserve saved IDs.
 
+`ProviderInfo.OnDevice` says whether what a provider is sent stays on this
+machine (a loopback local runtime or OpenAI-compatible server, or Apple's
+on-device model). It describes the endpoint Obey calls, not where a loopback
+proxy forwards. It is nil from an Obey CLI that predates the field; treat nil as
+not on device.
+
 Provider profile IDs differ from provider types. Model catalogs report `Source`,
 `State`, nullable `FetchedAt`/`Exhaustive` and nullable capability evidence. An absent
 capability is unknown, not false. A static, stale, unavailable or nonexhaustive
