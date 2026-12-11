@@ -1,3 +1,5 @@
+<p align="center"><img src="docs/images/banner.jpg" alt="Obey banner" width="400"></p>
+
 <h1 align="center">Obey Go SDK</h1>
 
 <p align="center">Build Go applications around the Obey daemon.</p>
