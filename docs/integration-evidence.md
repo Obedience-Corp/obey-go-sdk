@@ -54,6 +54,14 @@ Send/Wait with same-key deduplication and Stop against it. Obey 0.6.0 and later
 refuse a request whose context window is unknown (`CONTEXT_LIMIT_UNKNOWN`), so
 the fixture sets `compaction.window_overrides` for its model.
 
+Public Obey 0.15.0, installed by released Festival 0.3.46, passed the same lane
+with `OBEY_REQUIRE_PERSISTENT=1`: RunPrompt on protocol v2, CreateSession,
+Send/Wait with same-key deduplication, Stop, and typed `daemon_unavailable`
+without auto-start. Its doctor report also advertises `session_min_context`,
+`pools_status`, `machines_list`, `machines_status` and `usage_rollup` v1. The
+lane does not call the pool, machine or usage reads; see
+[compatibility](compatibility.md) for the separate live check of those calls.
+
 Stable Obey 0.4.0 advertises only the v1 one-shot protocol, as did verified 0.3.0
 and 0.2.5. Requiring live events must return typed `unsupported_capability` before
 creating any session or issuing a provider request; the installed lane verifies
@@ -61,13 +69,13 @@ that refusal independently of the successful final-result run.
 Persistent operations
 are therefore a verified safe-refusal path, not a claim of released support.
 Set `OBEY_REQUIRE_PERSISTENT=1` to make missing persistent support fail the check.
-Pin the bootstrap release with `FESTIVAL_VERSION=0.3.26`; the default follows latest
+Pin the bootstrap release with `FESTIVAL_VERSION=0.3.46`; the default follows latest
 Festival and stable Obey to detect future release regressions.
 
 To certify the current release explicitly:
 
 ```sh
-FESTIVAL_VERSION=0.3.26 OBEY_EXPECT_VERSION=0.5.0 just test installed
+FESTIVAL_VERSION=0.3.46 OBEY_EXPECT_VERSION=0.15.0 just test installed
 ```
 
 The expected version must match the Festival receipt before daemon startup; the

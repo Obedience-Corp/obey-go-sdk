@@ -1,3 +1,37 @@
+# Obey Go SDK v0.4.0
+
+Pool status, paired machines, usage rollups and a minimum context window for
+sessions, for Obey 0.15.0.
+
+```sh
+go get github.com/Obedience-Corp/obey-go-sdk@v0.4.0
+```
+
+- `Pools` reads pool status: each member's health, free slots and context window.
+  An empty name reads every pool.
+- `Machines` lists paired machines and `MachineStatus` reports their reachability
+  and node reports. Pairing fingerprints and credential IDs stay in `Raw` only.
+- `UsageRollup` sums attempts, tokens and cost over a time window, grouped by
+  model, provider, machine, pool member or agent.
+- `SessionOptions.MinContext` sets the smallest context window, in tokens, a
+  session needs. A pool session is placed only on members whose context holds it.
+  It applies to `RunPrompt`, `StreamPrompt` and `CreateSession`.
+- `Result.PoolMember` and `Result.Node`, also on the completion event, name the
+  pool member and machine that served a turn. Both are empty when Obey does not
+  report them, as with Obey 0.14.0 and hosted providers. `RunPrompt` and
+  `StreamPrompt` report them only when the run names a camp
+  (`SessionOptions.Camp` or `WithCamp`). Without one, the run uses Obey's
+  final-only output, which does not carry them.
+
+The new reads and `MinContext` need Obey 0.15.0 or later. Against an older Obey
+they return `unsupported_protocol` before running a command. Go 1.24+, Apache-2.0
+and standard-library-only runtime dependencies are unchanged.
+
+See the [pools example](../examples/pools/main.go) and
+[compatibility](compatibility.md).
+
+---
+
 # Obey Go SDK v0.3.1
 
 ```sh

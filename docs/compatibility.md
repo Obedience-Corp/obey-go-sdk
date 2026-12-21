@@ -11,7 +11,7 @@ tasks; no construction or module build probes the daemon.
 
 | Obey CLI/daemon | Advertised prompt protocol | Supported public workflow |
 | --- | --- | --- |
-| 0.15.0 | Everything advertised by 0.14.0, plus `session_min_context`, `pools_status`, `machines_list`, `machines_status` and `usage_rollup` v1 | `MinContext`, `Pools`, `Machines`, `MachineStatus` and `UsageRollup`; earlier releases return `unsupported_protocol` before running a command |
+| 0.15.0 | Everything advertised by 0.14.0, plus `session_min_context`, `pools_status`, `machines_list`, `machines_status` and `usage_rollup` v1 | Everything 0.12.0 supports, plus `MinContext`, `Pools`, `Machines`, `MachineStatus` and `UsageRollup`; earlier releases return `unsupported_protocol` before running a command. `RunPrompt` (protocol v2), `CreateSession`, `Send`/`Wait` with same-key deduplication and `Stop` verified against the public release installed by Festival |
 | 0.12.0 | `obey.session.run` v1/v2, provider discovery/check v1, and the persistent machine protocols (create, send, attach, observe, turn cancel, session stop/approve, daemon status) | One-shot prompts with live events, plus `CreateSession`, durable `Send`/`Wait` with same-key deduplication, attach/observation and controls; verified against the public release installed by Festival |
 | 0.5.0 | `obey.session.run` v1 and provider discovery/check v1 | One-shot prompts plus typed provider/model catalogs and route preflight |
 | 0.4.0 | `obey.session.run` v1 | One-shot prompts, final-result streaming and owned-session cleanup; verified against the public release |
@@ -32,7 +32,21 @@ not, those options and methods return `unsupported_protocol` before mutation.
 
 Pool status, paired machines, usage rollups and `MinContext` need Obey 0.15.0
 or later. They check the same capability handshake and return
-`unsupported_protocol` before running a command when it is absent.
+`unsupported_protocol` before running a command when it is absent. The public
+Obey 0.15.0 release advertises all five protocols. Against the published
+0.15.0 binary with an isolated daemon and a one-member local pool, outside the
+automated lanes: `Pools` read the member's health, slots and context window;
+`Machines` returned an empty list; `RunPrompt` on the pool with `MinContext`
+completed and reported `PoolMember` and `Node`; a `MinContext` larger than any
+member's context was refused with `*obey.Error` code `indeterminate_creation`
+(Obey reports that no pool member can serve the session); and `UsageRollup`
+grouped by machine returned the run. Not yet run live: `MachineStatus`, paired
+machine entries (none were paired) and live streaming events.
+
+`Result.PoolMember` and `Result.Node` come from protocol v2 run output.
+`RunPrompt` and `StreamPrompt` use v2 only when the run names a camp
+(`SessionOptions.Camp` or `WithCamp`). Without one they use final-only v1
+output, which does not carry these fields, so both are empty.
 
 Provider discovery requires Obey 0.5.0+ and its read-only
 `doctor --json --capabilities-only` handshake. Earlier CLIs refuse before any

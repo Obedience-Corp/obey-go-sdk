@@ -31,7 +31,7 @@ Requires **Go 1.24+**, a compatible Obey CLI on `PATH`, and a running Obey daemo
 with your camp, provider, and model configured.
 
 ```sh
-go get github.com/Obedience-Corp/obey-go-sdk@v0.3.1
+go get github.com/Obedience-Corp/obey-go-sdk@v0.4.0
 ```
 
 Import the public package:
@@ -141,7 +141,10 @@ they remain only in each result's `Raw` document. See the
 When a turn runs on a pool, `Result.PoolMember` and `Result.Node` (also on the
 completion event) name the pool member and machine that served it, such as
 `laptop` on `studio`; `Node` is `local` for the machine running Obey. Both are empty
-when Obey does not report them, and need Obey 0.15.0 or later.
+when Obey does not report them, and need Obey 0.15.0 or later. `RunPrompt` and
+`StreamPrompt` report them only when the run names a camp (`SessionOptions.Camp`
+or `WithCamp`); without one they use Obey's final-only output, which does not
+carry them.
 
 ## API overview
 
