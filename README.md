@@ -138,6 +138,11 @@ and node reports. Pairing fingerprints and credential IDs are not typed fields;
 they remain only in each result's `Raw` document. See the
 [pools example](examples/pools/main.go).
 
+When a turn runs on a pool, `Result.PoolMember` and `Result.Node` (also on the
+completion event) name the pool member and machine that served it, such as
+`laptop` on `studio`; `Node` is `local` for the machine running Obey. Both are empty
+when Obey does not report them, and need Obey 0.15.0 or later.
+
 ## API overview
 
 Obey 0.12.0 and later advertise the persistent workflows below. Older Obey
@@ -165,11 +170,6 @@ For durable submissions, persist your application's idempotency key **before** c
 `Session.Send`. Retain returned references, including partial references on errors,
 for recovery. Send acknowledges acceptance; `Turn.Wait` retrieves the original turn's
 result. Applications control mutation retries and approval decisions explicitly.
-
-When a turn runs on a pool, `Result.PoolMember` and `Result.Node` (also on the
-completion event) name the pool member and machine that served it, such as
-`laptop` on `studio`; `Node` is `local` for the machine running Obey. Both are empty
-when Obey does not report them, and need Obey 0.15.0 or later.
 
 See [lifecycle and recovery](docs/lifecycle.md) for ownership, cancellation, acceptance
 uncertainty, observation cursors, and retained-result behavior.
