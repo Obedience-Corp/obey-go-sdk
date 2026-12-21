@@ -25,6 +25,9 @@ func (c *Client) prepareRun(options *RunOptions) (RunOptions, error) {
 	if strings.TrimSpace(out.Provider) == "" || strings.TrimSpace(out.Model) == "" {
 		return out, errors.New("provider and model are required")
 	}
+	if out.MinContext < 0 {
+		return out, errors.New("negative min context")
+	}
 	if out.Timeout != nil && *out.Timeout < 0 {
 		return out, errors.New("negative timeout")
 	}
@@ -43,6 +46,7 @@ func runArgs(options RunOptions) []string {
 	if options.TimerPromptsToClient {
 		args = append(args, "--timer-prompts-to-client")
 	}
+	args = appendMinContext(args, options.MinContext)
 	for _, file := range options.Files {
 		args = append(args, "--file", file)
 	}
@@ -91,6 +95,9 @@ func (c *Client) StreamPrompt(ctx context.Context, prompt string, options *RunOp
 	}
 	if opts.TimerPromptsToClient && !supports(caps, "session_timers", "obey.session.timers", 2) {
 		return nil, &Error{Code: "unsupported_protocol", Operation: "run", Protocol: ProtocolVersion{Name: "obey.session.timers", Version: 2}}
+	}
+	if opts.MinContext > 0 && !supports(caps, minContextKey, minContextProtocol, 1) {
+		return nil, &Error{Code: "unsupported_protocol", Operation: "run", Protocol: ProtocolVersion{Name: minContextProtocol, Version: 1}}
 	}
 	if version == 2 {
 		if err := validateSendFiles(ctx, prompt, opts.Files, c.config.cwd); err != nil {

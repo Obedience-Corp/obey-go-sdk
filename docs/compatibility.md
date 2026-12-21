@@ -11,6 +11,7 @@ tasks; no construction or module build probes the daemon.
 
 | Obey CLI/daemon | Advertised prompt protocol | Supported public workflow |
 | --- | --- | --- |
+| 0.15.0 | Everything advertised by 0.14.0, plus `session_min_context`, `pools_status`, `machines_list`, `machines_status` and `usage_rollup` v1 | `MinContext`, `Pools`, `Machines`, `MachineStatus` and `UsageRollup`; earlier releases return `unsupported_protocol` before running a command |
 | 0.12.0 | `obey.session.run` v1/v2, provider discovery/check v1, and the persistent machine protocols (create, send, attach, observe, turn cancel, session stop/approve, daemon status) | One-shot prompts with live events, plus `CreateSession`, durable `Send`/`Wait` with same-key deduplication, attach/observation and controls; verified against the public release installed by Festival |
 | 0.5.0 | `obey.session.run` v1 and provider discovery/check v1 | One-shot prompts plus typed provider/model catalogs and route preflight |
 | 0.4.0 | `obey.session.run` v1 | One-shot prompts, final-result streaming and owned-session cleanup; verified against the public release |
@@ -25,9 +26,13 @@ support for an SDK machine protocol. `RequireLiveEvents` also refuses when the
 CLI cannot provide live events; it never silently substitutes final-only output.
 
 Session timers (`TimerOwner`, `Timers`, `CancelTimer`, `EventTimerFired`) need
-an Obey advertising `session_timers` v1, and `TimerPromptsToClient` needs v2. No
-public release advertises them yet; against one that does not, those options and
-methods return `unsupported_protocol` before mutation.
+an Obey advertising `session_timers` v1, and `TimerPromptsToClient` needs v2.
+Obey 0.14.0 advertises `session_timers` v1 and v2; against an Obey that does
+not, those options and methods return `unsupported_protocol` before mutation.
+
+Pool status, paired machines, usage rollups and `MinContext` need Obey 0.15.0
+or later. They check the same capability handshake and return
+`unsupported_protocol` before running a command when it is absent.
 
 Provider discovery requires Obey 0.5.0+ and its read-only
 `doctor --json --capabilities-only` handshake. Earlier CLIs refuse before any

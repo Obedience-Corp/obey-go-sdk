@@ -81,7 +81,13 @@ type SessionOptions struct {
 	// as a turn; it comes as EventTimerFired with TimerFired.Prompt set, for
 	// the client to run as its own turn. Needs session_timers version 2.
 	TimerPromptsToClient bool
-	Config               json.RawMessage
+	// MinContext is the smallest context window, in tokens, the session needs.
+	// A pool session is placed only on members whose context holds it, and
+	// Obey refuses the session when no member can. Zero leaves it unset;
+	// negative values are invalid_options. Needs the session_min_context
+	// protocol (Obey 0.15.0 or later).
+	MinContext int
+	Config     json.RawMessage
 }
 type RunOptions struct {
 	SessionOptions
