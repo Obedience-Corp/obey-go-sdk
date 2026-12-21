@@ -38,6 +38,11 @@ func (t *Turn) resolveWait(ctx context.Context, result *Result) (bool, error) {
 		return false, err
 	}
 	result.Usage = state.Usage
+	result.PoolMember, result.Node = "", ""
+	if doc, err := protocol.DecodeTurn(state.Raw); err == nil && doc.Turn.LatestAttempt != nil {
+		result.PoolMember = doc.Turn.LatestAttempt.PoolMember
+		result.Node = doc.Turn.LatestAttempt.Node
+	}
 	switch state.Status {
 	case TurnQueued, TurnRunning:
 		return false, nil

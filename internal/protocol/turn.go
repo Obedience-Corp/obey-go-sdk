@@ -32,6 +32,9 @@ type TurnAttemptView struct {
 	TurnID string `json:"turn_id"`
 	Number int64  `json:"attempt_number"`
 	State  string `json:"state"`
+
+	PoolMember string `json:"pool_member"`
+	Node       string `json:"node"`
 }
 type TurnRecoveryView struct {
 	Reason string `json:"reason"`
