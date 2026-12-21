@@ -72,6 +72,8 @@ func (b *resultBuilder) add(data []byte) (protocol.Envelope, error) {
 			}
 			b.result.Text = event.Completion.Text
 			b.result.Usage = cloneUsage(event.Completion.Usage)
+			b.result.PoolMember = event.Completion.PoolMember
+			b.result.Node = event.Completion.Node
 		}
 		if event.Diagnostic != nil {
 			b.result.Diagnostics = append(b.result.Diagnostics, cloneDiagnostic(*event.Diagnostic))

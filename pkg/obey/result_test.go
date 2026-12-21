@@ -195,3 +195,48 @@ func TestRichNestedAndOuterDiagnosticsShareRetentionBudget(t *testing.T) {
 		t.Fatalf("diagnostics%d error%+v", len(result.Diagnostics), err)
 	}
 }
+
+func completionResult(t *testing.T, extra map[string]any) *Result {
+	t.Helper()
+	data, err := os.ReadFile("../../internal/protocol/testdata/fixtures/v2_completed.json")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var f struct {
+		Records []map[string]any
+	}
+	if err := json.Unmarshal(data, &f); err != nil {
+		t.Fatal(err)
+	}
+	b := newResultBuilder("obey.session.run", 2, 0)
+	for _, r := range f.Records {
+		if p, ok := r["payload"].(map[string]any); ok {
+			if ev, ok := p["event"].(map[string]any); ok {
+				if c, ok := ev["completion"].(map[string]any); ok {
+					for k, v := range extra {
+						c[k] = v
+					}
+				}
+			}
+		}
+		raw, _ := json.Marshal(r)
+		if _, err := b.add(raw); err != nil {
+			t.Fatal(err)
+		}
+	}
+	result, err := b.finish(execclient.Outcome{}, nil)
+	if err != nil {
+		t.Fatal(err)
+	}
+	return result
+}
+func TestResultCarriesPoolMemberAndNode(t *testing.T) {
+	r := completionResult(t, map[string]any{"pool_member": "laptop", "node": "studio"})
+	if r.PoolMember != "laptop" || r.Node != "studio" {
+		t.Fatalf("%+v", r)
+	}
+	r = completionResult(t, nil)
+	if r.PoolMember != "" || r.Node != "" {
+		t.Fatalf("%+v", r)
+	}
+}

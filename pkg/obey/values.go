@@ -137,12 +137,15 @@ type Result struct {
 	HighWaterSequence                     *uint64
 	RequestedSessionID, ObservedSessionID string
 	Text                                  string
-	Session                               SessionRef
-	TurnID                                string
-	Usage                                 Usage
-	Protocol                              ProtocolVersion
-	Cleanup                               CleanupDisposition
-	Diagnostics                           []Diagnostic
+	// PoolMember and Node name the pool member and machine that served the
+	// turn, as on Completion. Both are empty when Obey does not report them.
+	PoolMember, Node string
+	Session          SessionRef
+	TurnID           string
+	Usage            Usage
+	Protocol         ProtocolVersion
+	Cleanup          CleanupDisposition
+	Diagnostics      []Diagnostic
 }
 type Diagnostic struct {
 	Code, Message, Severity string
@@ -265,7 +268,14 @@ type Timer struct {
 }
 type Completion struct {
 	Text, Model, StopReason string
-	Usage                   Usage
+	// PoolMember names the pool member that served the turn; empty when the
+	// session's provider is not a pool.
+	PoolMember string
+	// Node is the machine that served the turn: "local" for the machine
+	// running Obey, otherwise a paired machine ID. Empty when unknown,
+	// including output from Obey releases before 0.15.0.
+	Node  string
+	Usage Usage
 }
 type MessageDelta struct {
 	Text        string

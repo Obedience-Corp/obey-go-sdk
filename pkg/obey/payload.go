@@ -96,6 +96,8 @@ func activityProjection(e *Event, raw json.RawMessage) error {
 			Latency        protocol.Integer  `json:"latency_ms"`
 			Cost           *protocol.Integer `json:"total_cost_usd_ticks"`
 			Partial        *bool             `json:"cost_is_partial"`
+			PoolMember     string            `json:"pool_member"`
+			Node           string            `json:"node"`
 		}
 		if err := payloadObject(a.Completion, &c); err != nil {
 			return err
@@ -109,7 +111,7 @@ func activityProjection(e *Event, raw json.RawMessage) error {
 			usage.CostUSDTicks = &n
 		}
 		e.Kind = EventCompletion
-		e.Completion = &Completion{Text: c.Content, Model: c.Model, StopReason: c.StopReason, Usage: usage}
+		e.Completion = &Completion{Text: c.Content, Model: c.Model, StopReason: c.StopReason, Usage: usage, PoolMember: c.PoolMember, Node: c.Node}
 	case "AGENT_MESSAGE_DELTA":
 		var delta struct {
 			Content string `json:"content"`
