@@ -92,7 +92,12 @@ func init() {
 				time.Sleep(10 * time.Millisecond)
 			}
 		}
-		emit(map[string]any{"schema_version": "obey.turn.v1", "turn": map[string]any{"id": "target", "session_id": "session", "campaign_id": handleCamp, "status": status, "latest_attempt": map[string]any{"id": attempt, "turn_id": "target", "state": astate, "attempt_number": 2}, "usage": map[string]any{"tokens_output": int64(9007199254740993)}}})
+		latest := map[string]any{"id": attempt, "turn_id": "target", "state": astate, "attempt_number": 2}
+		if mode != "empty" {
+			latest["pool_member"] = "laptop"
+			latest["node"] = "studio"
+		}
+		emit(map[string]any{"schema_version": "obey.turn.v1", "turn": map[string]any{"id": "target", "session_id": "session", "campaign_id": handleCamp, "status": status, "latest_attempt": latest, "usage": map[string]any{"tokens_output": int64(9007199254740993)}}})
 		os.Exit(0)
 	}
 	if args[1] == "transcript" {
@@ -219,6 +224,13 @@ func TestProcessWaitRetainedAndFailureStates(t *testing.T) {
 			} else if !errors.As(err, &typed) || typed.Code != tc.code {
 				t.Fatalf("result=%+v err=%v want%s", result, err, tc.code)
 			}
+			member, node := "laptop", "studio"
+			if tc.mode == "empty" {
+				member, node = "", ""
+			}
+			if result.PoolMember != member || result.Node != node {
+				t.Fatalf("served by %q on %q, want %q on %q", result.PoolMember, result.Node, member, node)
+			}
 			calls, _ := os.ReadFile(filepath.Join(root, "calls"))
 			if strings.Contains(string(calls), "send") || strings.Contains(string(calls), "stop") || strings.Contains(string(calls), "cancel") || strings.Contains(string(calls), "attach") {
 				t.Fatalf("terminal wait spawned mutation/attach: %s", calls)
@@ -251,7 +263,7 @@ func TestProcessWaitMarkerDropRedirectAndReceiverCleanup(t *testing.T) {
 				if !errors.Is(err, context.Canceled) {
 					t.Fatalf("cancel err=%v", err)
 				}
-			} else if err != nil || result.Text != "retained answer" || result.TurnID != "target" || result.Session.SessionID != "session" {
+			} else if err != nil || result.Text != "retained answer" || result.PoolMember != "laptop" || result.Node != "studio" || result.TurnID != "target" || result.Session.SessionID != "session" {
 				t.Fatalf("result=%+v err=%v", result, err)
 			}
 			if mode == "redirect" && result.ObservedSessionID != "successor" {

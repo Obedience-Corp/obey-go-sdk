@@ -43,7 +43,8 @@ member's context was refused with `*obey.Error` code `indeterminate_creation`
 grouped by machine returned the run. Not yet run live: `MachineStatus`, paired
 machine entries (none were paired) and live streaming events.
 
-`Result.PoolMember` and `Result.Node` come from protocol v2 run output.
+`Result.PoolMember` and `Result.Node` come from protocol v2 run output, or, for
+`Turn.Wait`, from the turn's latest attempt.
 `RunPrompt` and `StreamPrompt` use v2 only when the run names a camp
 (`SessionOptions.Camp` or `WithCamp`). Without one they use final-only v1
 output, which does not carry these fields, so both are empty.

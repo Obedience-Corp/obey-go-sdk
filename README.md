@@ -141,7 +141,8 @@ they remain only in each result's `Raw` document. See the
 When a turn runs on a pool, `Result.PoolMember` and `Result.Node` (also on the
 completion event) name the pool member and machine that served it, such as
 `laptop` on `studio`; `Node` is `local` for the machine running Obey. Both are empty
-when Obey does not report them, and need Obey 0.15.0 or later. `RunPrompt` and
+when Obey does not report them, and need Obey 0.15.0 or later. `Turn.Wait` reports
+them for any turn that ran on a pool. `RunPrompt` and
 `StreamPrompt` report them only when the run names a camp (`SessionOptions.Camp`
 or `WithCamp`); without one they use Obey's final-only output, which does not
 carry them.
