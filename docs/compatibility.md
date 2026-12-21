@@ -11,7 +11,7 @@ tasks; no construction or module build probes the daemon.
 
 | Obey CLI/daemon | Advertised prompt protocol | Supported public workflow |
 | --- | --- | --- |
-| 0.15.0 | Everything advertised by 0.14.0, plus `session_min_context`, `pools_status`, `machines_list`, `machines_status` and `usage_rollup` v1 | `MinContext`, `Pools`, `Machines`, `MachineStatus` and `UsageRollup`; earlier releases return `unsupported_protocol` before running a command |
+| 0.15.0 | Everything advertised by 0.14.0, plus `session_min_context`, `pools_status`, `machines_list`, `machines_status` and `usage_rollup` v1 | Everything 0.12.0 supports, plus `MinContext`, `Pools`, `Machines`, `MachineStatus` and `UsageRollup`; earlier releases return `unsupported_protocol` before running a command. `RunPrompt` (protocol v2), `CreateSession`, `Send`/`Wait` with same-key deduplication and `Stop` verified against the public release installed by Festival |
 | 0.12.0 | `obey.session.run` v1/v2, provider discovery/check v1, and the persistent machine protocols (create, send, attach, observe, turn cancel, session stop/approve, daemon status) | One-shot prompts with live events, plus `CreateSession`, durable `Send`/`Wait` with same-key deduplication, attach/observation and controls; verified against the public release installed by Festival |
 | 0.5.0 | `obey.session.run` v1 and provider discovery/check v1 | One-shot prompts plus typed provider/model catalogs and route preflight |
 | 0.4.0 | `obey.session.run` v1 | One-shot prompts, final-result streaming and owned-session cleanup; verified against the public release |
@@ -32,7 +32,13 @@ not, those options and methods return `unsupported_protocol` before mutation.
 
 Pool status, paired machines, usage rollups and `MinContext` need Obey 0.15.0
 or later. They check the same capability handshake and return
-`unsupported_protocol` before running a command when it is absent.
+`unsupported_protocol` before running a command when it is absent. The public
+Obey 0.15.0 release advertises all five protocols. `Pools`, `Machines`,
+`MachineStatus` and `UsageRollup` returned successfully from a local build of
+the same 0.15.0 commit, outside the automated lanes; that daemon had no paired
+machines, so decoding real machine entries was not exercised. `MinContext` and
+the `PoolMember`/`Node` result fields are covered by unit and fake-executable
+tests, not a live daemon.
 
 Provider discovery requires Obey 0.5.0+ and its read-only
 `doctor --json --capabilities-only` handshake. Earlier CLIs refuse before any
