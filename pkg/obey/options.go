@@ -74,6 +74,9 @@ func mergeSession(base, override SessionOptions) SessionOptions {
 			*v.dst = v.src
 		}
 	}
+	if override.MinContext != 0 {
+		base.MinContext = override.MinContext
+	}
 	if override.TimerPromptsToClient {
 		base.TimerPromptsToClient = true
 	}

@@ -103,6 +103,41 @@ func run(ctx context.Context) error {
 Daemon requests accept a `context.Context`, so HTTP request contexts and application
 cancellation can flow through to the CLI operation.
 
+## Pools and paired machines
+
+These need Obey 0.15.0 or later. Against an older Obey each call returns
+`unsupported_protocol` before running anything.
+
+A pool is addressed by name: its name is both the provider and the model.
+`SessionOptions.MinContext` is the smallest context window, in tokens, the
+session needs. A pool session is placed only on members whose context holds it,
+and Obey refuses the session when no member can. It applies to `RunPrompt`,
+`StreamPrompt` and `CreateSession`; zero leaves it unset and negative values
+are `invalid_options`.
+
+```go
+status, err := client.Pools(ctx, "team-pool") // empty name reads every pool
+if err != nil {
+	return err
+}
+for _, pool := range status.Pools {
+	for _, m := range pool.Members {
+		fmt.Println(m.ID, m.Health, m.AvailableSlots)
+	}
+}
+
+result, err := client.RunPrompt(ctx, "Summarize the project", &obey.RunOptions{
+	SessionOptions: obey.SessionOptions{Provider: "team-pool", Model: "team-pool", MinContext: 16384},
+})
+
+usage, err := client.UsageRollup(ctx, obey.UsageRollupRequest{Since: "24h", By: []string{"machine"}})
+```
+
+`Machines` lists paired machines and `MachineStatus` reports their reachability
+and node reports. Pairing fingerprints and credential IDs are not typed fields;
+they remain only in each result's `Raw` document. See the
+[pools example](examples/pools/main.go).
+
 ## API overview
 
 Obey 0.12.0 and later advertise the persistent workflows below. Older Obey
@@ -114,6 +149,7 @@ releases support `RunPrompt` and `StreamPrompt` only, and return a typed
 | Discover daemon routes | `Client.Providers`, `Client.Models`, `Client.RefreshModels` |
 | Check selected route requirements | `Client.Preflight` |
 | Run a prompt | `Client.RunPrompt`, `Client.StreamPrompt` |
+| Read pools, paired machines and usage | `Client.Pools`, `Client.Machines`, `Client.MachineStatus`, `Client.UsageRollup` |
 | Create or reopen a session | `Client.CreateSession`, `Client.OpenSession` |
 | Submit durable work | `Session.Send` |
 | Inspect or recover a turn | `Client.OpenTurn`, `Turn.State`, `Turn.Wait` |
@@ -138,6 +174,7 @@ uncertainty, observation cursors, and retained-result behavior.
 | Example | Demonstrates |
 | --- | --- |
 | [Basic prompt](examples/basic/main.go) | A one-shot prompt with explicit provider and model |
+| [Pools and usage](examples/pools/main.go) | A prompt on a pool with a minimum context, pool status and a usage rollup by machine |
 | [Streaming](examples/streaming/main.go) | Incremental events and final results |
 | [Observation](examples/observe/main.go) | Scoped activity streams and caller-controlled reconnect |
 | [Approvals](examples/approvals/main.go) | Inspecting pending calls and submitting explicit decisions |

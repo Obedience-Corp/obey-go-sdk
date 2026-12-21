@@ -56,6 +56,9 @@ func (c *Client) CreateSession(ctx context.Context, options *SessionOptions) (*S
 	if err := validateConfig(opts.Config); err != nil {
 		return nil, scopeError(&Error{Code: "invalid_input", Operation: "session.create", Cause: err}, ref)
 	}
+	if opts.MinContext < 0 {
+		return nil, scopeError(&Error{Code: "invalid_options", Operation: "session.create", Cause: errors.New("negative min context")}, ref)
+	}
 	if err := c.requireProtocol(ctx, "session_create", "obey.session.create", 1); err != nil {
 		return nil, scopeError(err, ref)
 	}
@@ -69,6 +72,11 @@ func (c *Client) CreateSession(ctx context.Context, options *SessionOptions) (*S
 			return nil, scopeError(err, ref)
 		}
 	}
+	if opts.MinContext > 0 {
+		if err := c.requireProtocol(ctx, minContextKey, minContextProtocol, 1); err != nil {
+			return nil, scopeError(err, ref)
+		}
+	}
 	args := []string{"session", "create", "--campaign", opts.Camp, "--provider", opts.Provider, "--model", opts.Model, "--json", "--protocol-version", "1"}
 	fields := []struct{ flag, value string }{{"--workdir", opts.WorkingDirectory}, {"--agent", opts.Agent}, {"--agent-profile", opts.AgentProfile}, {"--timer-owner", opts.TimerOwner}, {"--mode", opts.Mode}, {"--reasoning-effort", opts.ReasoningEffort}, {"--festival", opts.FestivalID}, {"--task", opts.TaskID}}
 	for _, field := range fields {
@@ -79,6 +87,7 @@ func (c *Client) CreateSession(ctx context.Context, options *SessionOptions) (*S
 	if opts.TimerPromptsToClient {
 		args = append(args, "--timer-prompts-to-client")
 	}
+	args = appendMinContext(args, opts.MinContext)
 	if opts.Config != nil {
 		args = append(args, "--config", string(opts.Config))
 	}
