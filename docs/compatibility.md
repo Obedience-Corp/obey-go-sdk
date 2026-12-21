@@ -33,12 +33,20 @@ not, those options and methods return `unsupported_protocol` before mutation.
 Pool status, paired machines, usage rollups and `MinContext` need Obey 0.15.0
 or later. They check the same capability handshake and return
 `unsupported_protocol` before running a command when it is absent. The public
-Obey 0.15.0 release advertises all five protocols. `Pools`, `Machines`,
-`MachineStatus` and `UsageRollup` returned successfully from a local build of
-the same 0.15.0 commit, outside the automated lanes; that daemon had no paired
-machines, so decoding real machine entries was not exercised. `MinContext` and
-the `PoolMember`/`Node` result fields are covered by unit and fake-executable
-tests, not a live daemon.
+Obey 0.15.0 release advertises all five protocols. Against the published
+0.15.0 binary with an isolated daemon and a one-member local pool, outside the
+automated lanes: `Pools` read the member's health, slots and context window;
+`Machines` returned an empty list; `RunPrompt` on the pool with `MinContext`
+completed and reported `PoolMember` and `Node`; a `MinContext` larger than any
+member's context was refused with `*obey.Error` code `indeterminate_creation`
+(Obey reports that no pool member can serve the session); and `UsageRollup`
+grouped by machine returned the run. Not yet run live: `MachineStatus`, paired
+machine entries (none were paired) and live streaming events.
+
+`Result.PoolMember` and `Result.Node` come from protocol v2 run output.
+`RunPrompt` and `StreamPrompt` use v2 only when the run names a camp
+(`SessionOptions.Camp` or `WithCamp`). Without one they use final-only v1
+output, which does not carry these fields, so both are empty.
 
 Provider discovery requires Obey 0.5.0+ and its read-only
 `doctor --json --capabilities-only` handshake. Earlier CLIs refuse before any

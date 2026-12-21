@@ -59,7 +59,8 @@ with `OBEY_REQUIRE_PERSISTENT=1`: RunPrompt on protocol v2, CreateSession,
 Send/Wait with same-key deduplication, Stop, and typed `daemon_unavailable`
 without auto-start. Its doctor report also advertises `session_min_context`,
 `pools_status`, `machines_list`, `machines_status` and `usage_rollup` v1. The
-lane does not call the pool, machine or usage reads.
+lane does not call the pool, machine or usage reads; see
+[compatibility](compatibility.md) for the separate live check of those calls.
 
 Stable Obey 0.4.0 advertises only the v1 one-shot protocol, as did verified 0.3.0
 and 0.2.5. Requiring live events must return typed `unsupported_capability` before

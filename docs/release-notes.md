@@ -18,7 +18,10 @@ go get github.com/Obedience-Corp/obey-go-sdk@v0.4.0
   It applies to `RunPrompt`, `StreamPrompt` and `CreateSession`.
 - `Result.PoolMember` and `Result.Node`, also on the completion event, name the
   pool member and machine that served a turn. Both are empty when Obey does not
-  report them, as with Obey 0.14.0 and hosted providers.
+  report them, as with Obey 0.14.0 and hosted providers. `RunPrompt` and
+  `StreamPrompt` report them only when the run names a camp
+  (`SessionOptions.Camp` or `WithCamp`). Without one, the run uses Obey's
+  final-only output, which does not carry them.
 
 The new reads and `MinContext` need Obey 0.15.0 or later. Against an older Obey
 they return `unsupported_protocol` before running a command. Go 1.24+, Apache-2.0
