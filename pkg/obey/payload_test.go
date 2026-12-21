@@ -142,3 +142,14 @@ func TestPayloadTimerFiredIsItsOwnKind(t *testing.T) {
 		}
 	}
 }
+
+func TestPayloadCompletionPoolMemberAndNode(t *testing.T) {
+	e := projected(t, "local.v1.SendMessageResponse", `{"event":{"session_id":"s","turn_id":"t","type":"AGENT_COMPLETION","completion":{"content":"ok","pool_member":"laptop","node":"local"}}}`)
+	if e.Completion == nil || e.Completion.PoolMember != "laptop" || e.Completion.Node != "local" {
+		t.Fatalf("%+v", e.Completion)
+	}
+	e = projected(t, "local.v1.SendMessageResponse", `{"event":{"session_id":"s","turn_id":"t","type":"AGENT_COMPLETION","completion":{"content":"ok"}}}`)
+	if e.Completion == nil || e.Completion.PoolMember != "" || e.Completion.Node != "" {
+		t.Fatalf("%+v", e.Completion)
+	}
+}
