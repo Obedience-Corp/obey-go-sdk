@@ -1,3 +1,21 @@
+# Obey Go SDK v0.4.1
+
+```sh
+go get github.com/Obedience-Corp/obey-go-sdk@v0.4.1
+```
+
+- `RunPrompt` and `StreamPrompt` now fill `Result.PoolMember` and `Result.Node`
+  for a run that names no camp. This needs Obey 0.15.2 or later; with an older
+  Obey both stay empty, as before.
+
+No API changes.
+
+Verified live on macOS arm64 against Obey 0.15.2 with an isolated daemon: without a
+camp, a run on a one-member local pool reported the member and machine, and a plain
+Ollama run reported only the machine. Paired machines were not run live.
+
+---
+
 # Obey Go SDK v0.4.0
 
 Pool status, paired machines, usage rollups and a minimum context window for

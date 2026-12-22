@@ -65,6 +65,7 @@ func (b *resultBuilder) add(data []byte) (protocol.Envelope, error) {
 		if r.LatencyMS != nil {
 			b.result.Usage.Latency = time.Duration(*r.LatencyMS) * time.Millisecond
 		}
+		b.result.PoolMember, b.result.Node = r.PoolMember, r.Node
 	case "event":
 		if event.Completion != nil {
 			if int64(len(event.Completion.Text)) > b.maxBytes {

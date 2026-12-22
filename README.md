@@ -31,7 +31,7 @@ Requires **Go 1.24+**, a compatible Obey CLI on `PATH`, and a running Obey daemo
 with your camp, provider, and model configured.
 
 ```sh
-go get github.com/Obedience-Corp/obey-go-sdk@v0.4.0
+go get github.com/Obedience-Corp/obey-go-sdk@v0.4.1
 ```
 
 Import the public package:
@@ -142,10 +142,8 @@ When a turn runs on a pool, `Result.PoolMember` and `Result.Node` (also on the
 completion event) name the pool member and machine that served it, such as
 `laptop` on `studio`; `Node` is `local` for the machine running Obey. Both are empty
 when Obey does not report them, and need Obey 0.15.0 or later. `Turn.Wait` reports
-them for any turn that ran on a pool. `RunPrompt` and
-`StreamPrompt` report them only when the run names a camp (`SessionOptions.Camp`
-or `WithCamp`); without one they use Obey's final-only output, which does not
-carry them.
+them for any turn that ran on a pool. For `RunPrompt` and `StreamPrompt` without a
+camp (`SessionOptions.Camp` or `WithCamp`), they need Obey 0.15.2 or later.
 
 ## API overview
 

@@ -140,9 +140,8 @@ type Result struct {
 	// PoolMember and Node name the pool member and machine that served the
 	// turn, as on Completion. Both are empty when Obey does not report them.
 	// Turn.Wait reads them from the turn's latest attempt.
-	// RunPrompt and StreamPrompt report them only when the run names a camp
-	// (SessionOptions.Camp or WithCamp); without one the run uses protocol v1
-	// final-only output, which does not carry them.
+	// RunPrompt and StreamPrompt report them for a run that names no camp only
+	// with Obey 0.15.2 or later.
 	PoolMember, Node string
 	Session          SessionRef
 	TurnID           string
