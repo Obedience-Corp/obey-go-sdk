@@ -240,3 +240,32 @@ func TestResultCarriesPoolMemberAndNode(t *testing.T) {
 		t.Fatalf("%+v", r)
 	}
 }
+
+func TestResultCarriesPoolMemberAndNodeFromRunV1Usage(t *testing.T) {
+	for _, tt := range []struct{ name, fields, member, node string }{
+		{"pool", `,"pool_member":"laptop","node":"studio"`, "laptop", "studio"},
+		{"no pool", `,"node":"local"`, "", "local"},
+		{"older Obey", "", "", ""},
+	} {
+		t.Run(tt.name, func(t *testing.T) {
+			b := newResultBuilder("obey.session.run", 1, 0)
+			for _, record := range []string{
+				`{"protocol":"obey.session.run","version":1,"type":"session_created","session_id":"s","campaign_id":"c"}`,
+				`{"protocol":"obey.session.run","version":1,"type":"assistant_content","session_id":"s","content":"ok","final":true}`,
+				`{"protocol":"obey.session.run","version":1,"type":"usage","session_id":"s","input_tokens":1,"output_tokens":1,"cached_tokens":0,"latency_ms":1` + tt.fields + `}`,
+				`{"protocol":"obey.session.run","version":1,"type":"terminal","session_id":"s","status":"completed"}`,
+			} {
+				if _, err := b.add([]byte(record)); err != nil {
+					t.Fatal(err)
+				}
+			}
+			r, err := b.finish(execclient.Outcome{}, nil)
+			if err != nil {
+				t.Fatal(err)
+			}
+			if r.PoolMember != tt.member || r.Node != tt.node {
+				t.Fatalf("member %q node %q, want %q %q", r.PoolMember, r.Node, tt.member, tt.node)
+			}
+		})
+	}
+}

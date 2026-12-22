@@ -31,6 +31,8 @@ type Envelope struct {
 	OutputTokens            *int64          `json:"output_tokens"`
 	CachedTokens            *int64          `json:"cached_tokens"`
 	LatencyMS               *int64          `json:"latency_ms"`
+	PoolMember              string          `json:"pool_member"`
+	Node                    string          `json:"node"`
 	Code                    string          `json:"code"`
 	Message                 string          `json:"message"`
 	Severity                string          `json:"severity"`

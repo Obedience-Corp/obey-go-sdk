@@ -47,7 +47,8 @@ machine entries (none were paired) and live streaming events.
 `Turn.Wait`, from the turn's latest attempt.
 `RunPrompt` and `StreamPrompt` use v2 only when the run names a camp
 (`SessionOptions.Camp` or `WithCamp`). Without one they use final-only v1
-output, which does not carry these fields, so both are empty.
+output, which carries these fields in Obey 0.15.2 and later. With an older Obey
+both are empty.
 
 Provider discovery requires Obey 0.5.0+ and its read-only
 `doctor --json --capabilities-only` handshake. Earlier CLIs refuse before any
